@@ -32,7 +32,7 @@ jobs:
       - name: Extract Project
         run: |
           mkdir -p source
-          unzip -q SALMANI_GRAPHICS_STUDIO_V2_2_FIXED.zip -d source
+          SALMANI_GRAPHICS_STUDIO_V2.2.zip
 
           SETTINGS_FILE=$(find source -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -1)
 
