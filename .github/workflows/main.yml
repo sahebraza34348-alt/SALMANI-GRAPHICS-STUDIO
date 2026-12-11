@@ -27,29 +27,39 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools'
 
       - name: Install Android SDK Packages
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Find Android Project
+      - name: Extract V2.5.0 Project
         shell: bash
         run: |
-          SETTINGS_FILE=$(find . -type f \
+          set -euo pipefail
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.5.0_FIREBASE_AUTH.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: Project ZIP not found: $ZIP_FILE"
+            exit 1
+          fi
+
+          mkdir -p build-source
+          unzip -q "$ZIP_FILE" -d build-source
+
+          SETTINGS_FILE=$(find build-source -type f \
             \( -name "settings.gradle" -o -name "settings.gradle.kts" \) \
             -not -path "*/.gradle/*" \
             -not -path "*/build/*" | head -n 1)
 
           if [ -z "$SETTINGS_FILE" ]; then
-            echo "ERROR: settings.gradle not found"
-            find . -maxdepth 4 -type f | head -100
+            echo "ERROR: settings.gradle not found inside ZIP"
+            find build-source -maxdepth 5 -type f | head -100
             exit 1
           fi
 
@@ -57,23 +67,23 @@ jobs:
 
           if [ ! -f "$PROJECT_DIR/app/build.gradle" ] && \
              [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
-            echo "ERROR: app/build.gradle not found"
+            echo "ERROR: app Gradle file not found"
             exit 1
           fi
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Android project found: $PROJECT_DIR"
 
       - name: Build Debug APK
         run: |
+          set -euo pipefail
           cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
 
-      - name: Generate APK SHA Fingerprints
+      - name: Verify APK
         run: |
           APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK"
-          keytool -printcert -jarfile "$APK"
+          test -s "$APK"
+          echo "APK successfully created"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -82,4 +92,3 @@ jobs:
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-          
