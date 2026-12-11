@@ -43,7 +43,7 @@ jobs:
         run: |
           mkdir -p source
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.3_SALMANI_DESIGN_MARKET.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.3_GALLERY_UPLOAD_FIXED.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: ZIP file not found"
