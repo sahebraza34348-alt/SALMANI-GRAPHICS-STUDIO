@@ -42,7 +42,7 @@ jobs:
         run: |
           mkdir -p source
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.4_ACCOUNT_PROFILE.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.4.3_COMBINED_SUPPORT.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: ZIP file not found: $ZIP_FILE"
