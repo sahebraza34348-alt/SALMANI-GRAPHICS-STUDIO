@@ -1,3 +1,4 @@
+
 name: Build Salmani Graphics Studio APK
 
 on:
@@ -24,7 +25,9 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android SDK Packages
         run: |
@@ -38,27 +41,39 @@ jobs:
       - name: Extract Project
         run: |
           mkdir -p source
-          if [ ! -f "SALMANI_GRAPHICS_STUDIO_V2.2_DOWNLOAD_THEN_EDITOR.zip" ]; then
-            echo "ERROR: Project ZIP file not found in repository root"
+
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.2_DOWNLOAD_THEN_EDITOR.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: Project ZIP not found"
             ls -la
             exit 1
           fi
-          unzip -q "SALMANI_GRAPHICS_STUDIO_V2.2_DOWNLOAD_THEN_EDITOR.zip" -d source
-          if [ ! -f "source/settings.gradle" ]; then
+
+          unzip -q "$ZIP_FILE" -d source
+
+          SETTINGS_FILE=$(find source -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
+
+          if [ -z "$SETTINGS_FILE" ]; then
             echo "ERROR: settings.gradle not found"
-            find source -maxdepth 3 -type f
+            find source -maxdepth 4 -type f
             exit 1
           fi
 
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+
+          echo "Android Project Found: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
       - name: Build APK
         run: |
-          cd source
+          cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SALMANI-GRAPHICS-STUDIO-V2.2-APK
-          path: source/app/build/outputs/apk/debug/app-debug.apk
+          path: source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
