@@ -1,3 +1,4 @@
+
 name: SALMANI GRAPHICS STUDIO APK Build
 
 on:
@@ -12,11 +13,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
       # 1. Checkout Repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2. Setup Java 17
+      # 2. Setup Java
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -29,20 +31,20 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      # 4. Install Android SDK Packages
+      # 4. Install SDK Packages
       - name: Install Android SDK Packages
         run: |
           sdkmanager --install \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      # 5. Setup Gradle 8.9
+      # 5. Setup Gradle
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      # 6. Extract V2.5.0 Project
+      # 6. Extract V2.5.0 ZIP
       - name: Extract V2.5.0 Project
         shell: bash
         run: |
@@ -51,7 +53,7 @@ jobs:
           ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.5.0_FIREBASE_AUTH.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: V2.5.0 ZIP file not found"
+            echo "ERROR: V2.5.0 ZIP not found"
             ls -la
             exit 1
           fi
@@ -63,42 +65,47 @@ jobs:
             -print -quit)
 
           if [ -z "$SETTINGS_FILE" ]; then
-            echo "ERROR: Android project not found"
+            echo "ERROR: settings.gradle not found"
             exit 1
           fi
 
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-          echo "Android Project: $PROJECT_DIR"
+          echo "Project found: $PROJECT_DIR"
 
       # 7. Verify Project
       - name: Verify Project Files
         shell: bash
         run: |
-          test -f "$PROJECT_DIR/settings.gradle"
-          test -f "$PROJECT_DIR/app/build.gradle"
           test -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           test -f "$PROJECT_DIR/app/google-services.json"
 
           echo "Project verification successful"
 
-      # 8. Generate SHA-1 and SHA-256
-      - name: Generate SHA Fingerprints
-        shell: bash
-        continue-on-error: true
-        run: |
-          gradle --no-daemon \
-            -p "$PROJECT_DIR" \
-            :app:signingReport
-
-      # 9. Build APK
+      # 8. Build APK FIRST
       - name: Build Debug APK
         shell: bash
         run: |
           gradle --no-daemon \
             -p "$PROJECT_DIR" \
             assembleDebug
+
+      # 9. Generate SHA-1 and SHA-256
+      - name: Generate SHA Fingerprints
+        shell: bash
+        run: |
+          gradle --no-daemon \
+            -p "$PROJECT_DIR" \
+            :app:signingReport
+
+          echo "Checking debug keystore..."
+
+          keytool -list -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -keypass android \
+            -alias androiddebugkey
 
       # 10. Upload APK
       - name: Upload APK
