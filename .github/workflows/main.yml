@@ -42,7 +42,7 @@ jobs:
         run: |
           mkdir -p source
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.2_DOWNLOAD_THEN_EDITOR.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.2_CATEGORY_DESIGNS.zip
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: Project ZIP not found"
