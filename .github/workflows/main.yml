@@ -38,11 +38,11 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Extract V2.5.1 Project
+      - name: Extract V2.5.2 Project
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.5.1_NATIVE_GOOGLE_LOGIN.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.5.2_GOOGLE_LOGIN_FIX.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: Project ZIP not found: $ZIP_FILE"
