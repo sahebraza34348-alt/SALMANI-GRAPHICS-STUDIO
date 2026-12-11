@@ -39,31 +39,34 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract Project
+        shell: bash
         run: |
           mkdir -p source
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.2_CATEGORY_DESIGNS.zip " 
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.2_CATEGORY_DESIGNS.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: Project ZIP not found"
+            echo "ERROR: ZIP file not found"
             ls -la
             exit 1
           fi
 
+          echo "Found ZIP: $ZIP_FILE"
+
           unzip -q "$ZIP_FILE" -d source
 
-          SETTINGS_FILE=$(find source -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
+          SETTINGS_FILE=$(find source -type f \( -name 'settings.gradle' -o -name 'settings.gradle.kts' \) | head -n 1)
 
           if [ -z "$SETTINGS_FILE" ]; then
-            echo "ERROR: settings.gradle not found"
-            find source -maxdepth 4 -type f
+            echo "ERROR: Android project settings file not found"
+            find source -maxdepth 5 -type f
             exit 1
           fi
 
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
 
-          echo "Android Project Found: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project found: $PROJECT_DIR"
 
       - name: Build APK
         run: |
@@ -74,6 +77,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SALMANI-GRAPHICS-STUDIO-V2.2-APK
-          path: source/**/build/outputs/apk/debug/*.apk
+          path: source/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
