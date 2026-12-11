@@ -32,7 +32,7 @@ jobs:
       - name: Extract Project
         run: |
           mkdir -p source
-          unzip -q SALMANI GRAPHICS STUDIOV2.2 DOWNLOAD THEN EDITOR -d source
+          unzip -q SALMANI GRAPHICS STUDIOV.2 DOWNLOAD THEN EDITOR-d source
 
           SETTINGS_FILE=$(find source -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -1)
 
