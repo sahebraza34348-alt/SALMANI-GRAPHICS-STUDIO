@@ -43,10 +43,11 @@ jobs:
         run: |
           mkdir -p source
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.2_CATEGORY_DESIGNS.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.3_SALMANI_DESIGN_MARKET.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: ZIP file not found"
+            echo "Available files:"
             ls -la
             exit 1
           fi
@@ -69,6 +70,7 @@ jobs:
           echo "Project found: $PROJECT_DIR"
 
       - name: Build APK
+        shell: bash
         run: |
           cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
@@ -76,7 +78,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SALMANI-GRAPHICS-STUDIO-V2.2-APK
-          path: source/app/build/outputs/apk/debug/*.apk
+          name: SALMANI-GRAPHICS-STUDIO-V2.3-APK
+          path: source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
