@@ -3,6 +3,11 @@ name: SALMANI GRAPHICS STUDIO APK Build
 
 on:
   workflow_dispatch:
+    inputs:
+      zip_file:
+        description: "Project ZIP path (optional)"
+        required: false
+        type: string
   push:
     branches:
       - main
@@ -26,7 +31,7 @@ jobs:
           java-version: "17"
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Install Android SDK Packages
         run: |
@@ -39,13 +44,33 @@ jobs:
           gradle-version: "8.9"
 
       - name: Extract V2.6.6 Project
+        id: extract
         shell: bash
+        env:
+          INPUT_ZIP: ${{ inputs.zip_file }}
         run: |
           set -euo pipefail
-          ZIP_FILE=SALMANI_GRAPHICS_STUDIO_V2.6.6_HOME_PURPLE_BACK_FIX.zip
+
+          if [ -n "$INPUT_ZIP" ]; then
+            ZIP_FILE="$INPUT_ZIP"
+          else
+            mapfile -t ZIP_FILES < <(
+              find . -maxdepth 3 -type f \
+                -iname 'SALMANI_GRAPHICS_STUDIO*.zip' \
+                -not -path './.git/*'
+            )
+
+            if [ "${#ZIP_FILES[@]}" -ne 1 ]; then
+              echo "ERROR: Exactly one project ZIP is required."
+              printf '%s\n' "${ZIP_FILES[@]}"
+              exit 1
+            fi
+
+            ZIP_FILE="${ZIP_FILES[0]}"
+          fi
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: Project ZIP not found: $ZIP_FILE"
+            echo "ERROR: ZIP not found: $ZIP_FILE"
             exit 1
           fi
 
@@ -53,13 +78,12 @@ jobs:
           unzip -q "$ZIP_FILE" -d build-source
 
           SETTINGS_FILE=$(find build-source -type f \
-            \( -name "settings.gradle" -o -name "settings.gradle.kts" \) \
-            -not -path "*/.gradle/*" \
-            -not -path "*/build/*" | head -n 1)
+            \( -name settings.gradle -o -name settings.gradle.kts \) \
+            -not -path '*/.gradle/*' \
+            -not -path '*/build/*' | head -n 1)
 
           if [ -z "$SETTINGS_FILE" ]; then
-            echo "ERROR: settings.gradle not found inside ZIP"
-            find build-source -maxdepth 5 -type f | head -100
+            echo "ERROR: settings.gradle not found"
             exit 1
           fi
 
@@ -72,23 +96,40 @@ jobs:
           fi
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project extracted successfully."
 
       - name: Build Debug APK
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
-          gradle --no-daemon assembleDebug
+
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew --no-daemon assembleDebug
+          else
+            gradle --no-daemon assembleDebug
+          fi
 
       - name: Verify APK
         run: |
-          APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          echo "APK successfully created"
+          set -euo pipefail
+
+          APK=$(find "$PROJECT_DIR/app/build/outputs/apk/debug" \
+            -type f -name '*.apk' | head -n 1)
+
+          if [ -z "$APK" ]; then
+            echo "ERROR: APK was not created."
+            exit 1
+          fi
+
+          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
+          echo "APK successfully created: $APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SalmaniGraphicsStudio-v2.6.6-debug-apk
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.APK_PATH }}
           if-no-files-found: error
           retention-days: 14
+          
