@@ -1,3 +1,4 @@
+
 name: SALMANI GRAPHICS STUDIO APK Build
 
 on:
@@ -22,40 +23,44 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK Packages
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --licenses || true
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
 
-      - name: Extract V2.6.6 Project
+      - name: Extract Project ZIP
+        id: extract
         shell: bash
         run: |
-          set -euo pipefail
+          set -e
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.6.6_HOME_PURPLE_BACK_FIX-1.zip"
+          ZIP_FILE=$(find . -maxdepth 3 -type f -iname "*.zip" \
+            -not -path "./.git/*" | head -n 1)
 
-          if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: Project ZIP not found: $ZIP_FILE"
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: Project ZIP not found in repository"
             exit 1
           fi
+
+          echo "Found project: $ZIP_FILE"
 
           mkdir -p build-source
           unzip -q "$ZIP_FILE" -d build-source
 
           SETTINGS_FILE=$(find build-source -type f \
-            \( -name settings.gradle -o -name settings.gradle.kts \) \
-            -not -path '*/.gradle/*' \
-            -not -path '*/build/*' | head -n 1)
+            \( -name "settings.gradle" -o -name "settings.gradle.kts" \) \
+            -not -path "*/build/*" | head -n 1)
 
           if [ -z "$SETTINGS_FILE" ]; then
             echo "ERROR: settings.gradle not found"
@@ -64,9 +69,8 @@ jobs:
 
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
 
-          if [ ! -f "$PROJECT_DIR/app/build.gradle" ] && \
-             [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
-            echo "ERROR: app Gradle file not found"
+          if [ ! -f "$PROJECT_DIR/gradlew" ]; then
+            echo "ERROR: Gradle wrapper not found"
             exit 1
           fi
 
@@ -74,36 +78,22 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          set -euo pipefail
+          set -e
           cd "$PROJECT_DIR"
-
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew --no-daemon assembleDebug
-          else
-            gradle --no-daemon assembleDebug
-          fi
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
 
       - name: Verify APK
         run: |
-          set -euo pipefail
-
-          APK=$(find "$PROJECT_DIR/app/build/outputs/apk/debug" \
-            -type f -name '*.apk' | head -n 1)
-
-          if [ -z "$APK" ]; then
-            echo "ERROR: APK was not created"
-            exit 1
-          fi
-
-          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
+          APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
           echo "APK successfully created"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SalmaniGraphicsStudio-v2.6.6-debug-apk
-          path: ${{ env.APK_PATH }}
+          name: SALMANI-GRAPHICS-STUDIO-DEBUG-APK
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
           
