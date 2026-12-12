@@ -47,7 +47,7 @@ jobs:
         run: |
           set -e
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.6.6_HOME_PURPLE_BACK_FIX-1.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.7.0_STOCK_IMAGES.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: Project ZIP not found: $ZIP_FILE"
