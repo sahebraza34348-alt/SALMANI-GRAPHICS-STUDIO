@@ -38,11 +38,11 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Extract V2.6.5 Project
+      - name: Extract V2.6.6 Project
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.6.5_HOME_PURPLE_ICONS.zip"
+          ZIP_FILE=SALMANI_GRAPHICS_STUDIO_V2.6.6_HOME_PURPLE_BACK_FIX.zip
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: Project ZIP not found: $ZIP_FILE"
@@ -88,7 +88,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SalmaniGraphicsStudio-v2.6.5-debug-apk
+          name: SalmaniGraphicsStudio-v2.6.6-debug-apk
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
