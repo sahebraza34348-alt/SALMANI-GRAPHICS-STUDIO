@@ -23,14 +23,14 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
       - name: Install Android SDK Packages
         run: |
-          sdkmanager --licenses || true
+          yes | sdkmanager --licenses || true
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-35" \
@@ -38,6 +38,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
 
       - name: Extract Project ZIP
         id: extract
@@ -45,21 +47,19 @@ jobs:
         run: |
           set -e
 
-          ZIP_FILE=$(find . -maxdepth 3 -type f -iname "*.zip" \
-            -not -path "./.git/*" | head -n 1)
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.6.6_HOME_PURPLE_BACK_FIX-1.zip"
 
-          if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: Project ZIP not found in repository"
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: Project ZIP not found: $ZIP_FILE"
             exit 1
           fi
-
-          echo "Found project: $ZIP_FILE"
 
           mkdir -p build-source
           unzip -q "$ZIP_FILE" -d build-source
 
           SETTINGS_FILE=$(find build-source -type f \
             \( -name "settings.gradle" -o -name "settings.gradle.kts" \) \
+            -not -path "*/.gradle/*" \
             -not -path "*/build/*" | head -n 1)
 
           if [ -z "$SETTINGS_FILE" ]; then
@@ -69,8 +69,9 @@ jobs:
 
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
 
-          if [ ! -f "$PROJECT_DIR/gradlew" ]; then
-            echo "ERROR: Gradle wrapper not found"
+          if [ ! -f "$PROJECT_DIR/app/build.gradle" ] && \
+             [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
+            echo "ERROR: app Gradle file not found"
             exit 1
           fi
 
@@ -80,8 +81,7 @@ jobs:
         run: |
           set -e
           cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          gradle --no-daemon assembleDebug
 
       - name: Verify APK
         run: |
