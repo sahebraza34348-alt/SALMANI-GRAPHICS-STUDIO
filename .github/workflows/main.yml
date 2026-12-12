@@ -1,13 +1,7 @@
-
 name: SALMANI GRAPHICS STUDIO APK Build
 
 on:
   workflow_dispatch:
-    inputs:
-      zip_file:
-        description: "Project ZIP path (optional)"
-        required: false
-        type: string
   push:
     branches:
       - main
@@ -44,33 +38,14 @@ jobs:
           gradle-version: "8.9"
 
       - name: Extract V2.6.6 Project
-        id: extract
         shell: bash
-        env:
-          INPUT_ZIP: ${{ inputs.zip_file }}
         run: |
           set -euo pipefail
 
-          if [ -n "$INPUT_ZIP" ]; then
-            ZIP_FILE="$INPUT_ZIP"
-          else
-            mapfile -t ZIP_FILES < <(
-              find . -maxdepth 3 -type f \
-                -iname 'SALMANI_GRAPHICS_STUDIO*.zip' \
-                -not -path './.git/*'
-            )
-
-            if [ "${#ZIP_FILES[@]}" -ne 1 ]; then
-              echo "ERROR: Exactly one project ZIP is required."
-              printf '%s\n' "${ZIP_FILES[@]}"
-              exit 1
-            fi
-
-            ZIP_FILE="${ZIP_FILES[0]}"
-          fi
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.6.6_HOME_PURPLE_BACK_FIX-1.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: ZIP not found: $ZIP_FILE"
+            echo "ERROR: Project ZIP not found: $ZIP_FILE"
             exit 1
           fi
 
@@ -96,7 +71,6 @@ jobs:
           fi
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Project extracted successfully."
 
       - name: Build Debug APK
         run: |
@@ -118,12 +92,12 @@ jobs:
             -type f -name '*.apk' | head -n 1)
 
           if [ -z "$APK" ]; then
-            echo "ERROR: APK was not created."
+            echo "ERROR: APK was not created"
             exit 1
           fi
 
           echo "APK_PATH=$APK" >> "$GITHUB_ENV"
-          echo "APK successfully created: $APK"
+          echo "APK successfully created"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
