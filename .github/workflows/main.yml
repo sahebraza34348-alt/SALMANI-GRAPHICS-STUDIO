@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.6.3_LOCK_PAGES_BACK_FIX.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.6.3_CONTESTS_POSTER_LAYOUT.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: Project ZIP not found: $ZIP_FILE"
