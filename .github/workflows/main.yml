@@ -1,3 +1,4 @@
+
 name: SALMANI GRAPHICS STUDIO APK Build
 
 on:
@@ -25,15 +26,11 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK Licenses
-        run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -44,6 +41,7 @@ jobs:
         shell: bash
         run: |
           set -e
+
           ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.7.6_ONLINE_AI_RESPONSE_FIX.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
@@ -75,22 +73,28 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build Debug APK
+        shell: bash
         run: |
           set -e
           cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
 
       - name: Verify APK
+        shell: bash
         run: |
           APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK not created"
+            exit 1
+          fi
+
           echo "APK successfully created"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SALMANI-GRAPHICS-STUDIO-DEBUG-APK
+          name: SALMANI-GRAPHICS-STUDIO-V2.7.6-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-          
