@@ -42,7 +42,7 @@ jobs:
         run: |
           set -e
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.8.2_LOGO_SEE_ALL_SPECIAL_CALLIGRAPHY_FIXED.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.8.3_LOGO_SEE_ALL_AND_SPECIAL_TEXT_FIXED.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: Project ZIP not found: $ZIP_FILE"
