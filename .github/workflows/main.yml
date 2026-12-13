@@ -42,7 +42,7 @@ jobs:
         run: |
           set -e
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.7.6_ONLINE_AI_RESPONSE_FIX.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.7.8_GEMINI_ONLINE_RESPONSE_FIX.zip
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: Project ZIP not found: $ZIP_FILE"
