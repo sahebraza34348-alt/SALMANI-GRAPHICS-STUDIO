@@ -42,7 +42,7 @@ jobs:
         run: |
           set -e
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.8.4_URDU_CALLIGRAPHY_TEXT_CATEGORIES.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.9.0_IMAGE_EDITING_PRO.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: Project ZIP not found: $ZIP_FILE"
