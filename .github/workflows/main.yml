@@ -42,7 +42,7 @@ jobs:
         run: |
           set -e
 
-          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.9.8_ALIGN_MOVE_LAYERS_REFERENCE_FIXED.zip"
+          ZIP_FILE="SALMANI_GRAPHICS_STUDIO_V2.9.9_LAYERS_MOVE_MARKED_POSITION_FIXED.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: Project ZIP not found: $ZIP_FILE"
